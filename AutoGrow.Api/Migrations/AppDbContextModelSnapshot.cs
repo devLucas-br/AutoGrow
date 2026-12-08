@@ -42,6 +42,9 @@ namespace AutoGrow.Api.Migrations
                     b.Property<double>("Umid")
                         .HasColumnType("double precision");
 
+                    b.Property<double?>("Vpd")
+                        .HasColumnType("double precision");
+
                     b.HasKey("Id");
 
                     b.ToTable("Sensor");
