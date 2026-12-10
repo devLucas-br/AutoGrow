@@ -22,6 +22,62 @@ namespace AutoGrow.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AutoGrow.Api.Models.PlantPhase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Ativa")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("AtivadaEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("VpdMax")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("VpdMin")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PlantPhase");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ativa = false,
+                            Nome = "Plântula",
+                            VpdMax = 0.80000000000000004,
+                            VpdMin = 0.40000000000000002
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ativa = true,
+                            AtivadaEm = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Nome = "Vegetativo",
+                            VpdMax = 1.2,
+                            VpdMin = 0.80000000000000004
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ativa = false,
+                            Nome = "Floração",
+                            VpdMax = 1.6000000000000001,
+                            VpdMin = 1.2
+                        });
+                });
+
             modelBuilder.Entity("AutoGrow.Api.Models.Sensor", b =>
                 {
                     b.Property<int>("Id")

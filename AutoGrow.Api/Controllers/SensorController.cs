@@ -61,4 +61,49 @@ public class SensorController : ControllerBase
 
         return Ok(resultado);
     }
+
+    [HttpGet("status")]
+    public async Task<IActionResult> Status()
+    {
+        var ultima = await _context.Sensor
+            .OrderByDescending(s => s.DataHora)
+            .FirstOrDefaultAsync();
+
+        if (ultima == null)
+            return NotFound("Nenhuma leitura registrada.");
+
+        var fase = await _context.PlantPhase.FirstOrDefaultAsync(p => p.Ativa);
+        if (fase == null)
+            return NotFound("Nenhuma fase ativa. Use POST /api/PlantPhase/{id}/ativar.");
+
+        var vpd = ultima.Vpd ?? VpdCalculator.Calcular(ultima.Temp, ultima.Umid);
+
+        var situacao = vpd < fase.VpdMin ? "ABAIXO"
+                     : vpd > fase.VpdMax ? "ACIMA"
+                     : "DENTRO";
+
+        return Ok(new
+        {
+            leitura = new
+            {
+                nome = ultima.Nome,
+                temp = ultima.Temp,
+                umid = ultima.Umid,
+                vpd,
+                dataHora = ParaBrasilia(ultima.DataHora)
+            },
+            fase = new
+            {
+                fase.Id,
+                fase.Nome,
+                fase.VpdMin,
+                fase.VpdMax,
+                ativadaEm = fase.AtivadaEm.HasValue ? ParaBrasilia(fase.AtivadaEm.Value) : (DateTime?)null
+            },
+            situacao
+        });
+    }
+
+    private static DateTime ParaBrasilia(DateTime utc)
+        => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), BrasiliaTz);
 }
